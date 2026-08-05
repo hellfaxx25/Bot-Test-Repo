@@ -1,88 +1,159 @@
-# Event / Mod / Welcomer Bot
+# Event & Moderation Bot
 
-A Discord.js v14 bot with three modules:
+A Discord bot for community/event servers — server dashboard, giveaways, polls, moderation, tickets, auto-react, temp voice channels, scheduled events, and more, all configurable through a single `/panel` dashboard.
 
-- **Moderation** — ban, kick, timeout, warn, warnings, purge, with a mod-log channel.
-- **Welcomer** — customizable welcome message + image posted when someone joins.
-- **Event Roster Panels** — multi-event signup panels (Join / Leave / Lock, main + subs, auto-promotion) like the screenshot you shared. You can run as many of these panels at once as you want, in any channel.
-- **Config Dashboard** (`/panel`) — an in-Discord control panel to set the welcome channel, log channel, mod roles, and welcome message without touching code.
+```
+  •• ••    •    •••• •••• ••••• ••••••  •• ••••    •    •   • •••• •••••
+ •  •• • •••• •   • ••••• •  • •  •  • • • •  • •  • •  • • • •••   •••••
+ ••• • • • • • • •  •  •• •••• •  • •  • • •  •• •• •• •• •• • •  • ••••
+```
+*(Startup banner rendered live in the console — "MADE BY DANTE")*
 
-## 1. Create the bot on Discord
+---
 
-1. Go to https://discord.com/developers/applications → **New Application**.
-2. Open the **Bot** tab → **Reset Token** → copy it (this is your `DISCORD_TOKEN`).
-3. On the same Bot tab, turn ON these **Privileged Gateway Intents**:
-   - Server Members Intent
-   - Message Content Intent
-4. Go to **General Information** → copy the **Application ID** (this is your `CLIENT_ID`).
-5. Go to **OAuth2 → URL Generator**:
-   - Scopes: `bot`, `applications.commands`
-   - Bot Permissions: Administrator (easiest), or at minimum: Manage Roles, Kick Members, Ban Members, Moderate Members, Manage Messages, Manage Events, Send Messages, Embed Links, Read Message History.
-   - Copy the generated URL, open it, and invite the bot to your server.
+## ✨ Features
 
-## 2. Install & configure
+### 🖥️ Server Dashboard (`/panel`)
+A two-page, modern Discord **Components V2** dashboard (thumbnails, status dots, dividers, dot-matrix banner styling) that puts every module's settings behind one command:
+- Welcome message & log channel setup
+- Mod roles & role request configuration
+- Ticket system settings
+- Upcoming board configuration
+- Giveaway module (see below)
+- One-click **full server reset** — wipes every module's data (settings, posted rosters/events, scheduled posts, autopost configs, warnings, stats, reaction-approval history, giveaways, polls, auto-react rules, and temp VC config) back to default, all guild-scoped and confirmation-gated so it can't be triggered by accident
+
+### 🎉 Giveaways
+- `/giveaway create | end | reroll | delete | list`
+- Panel-based creation wizard (channel select → prize/duration/winners modal)
+- Click-to-enter public button, live entry-count updates
+- Customizable join button label/emoji
+- **Server-wide message template** (`/panel` → Giveaways → Message Template): custom title, description, footer, color, thumbnail, and main image — all with `%placeholder%` support (`%prize%`, `%endAtDiscordFormation%`, `%winners%`, `%organiser%`, `%enteredCount%`, plus global placeholders like `%botName%`, `%guildIcon%`, `%relativeTime%`, etc.)
+- Built-in **Preview** button to test the template against sample data before it goes live
+- Auto-ends on schedule via the background scheduler; safe to also end manually
+
+### 📊 Polls
+- `/poll create | end | delete | results`
+- Up to 10 options, single or multiple-choice voting via a dropdown menu on the posted message
+- Live-updating vote bars and percentages as people vote
+- Optional auto-end duration or manual `/poll end`
+- `End Poll` button on the message itself, permission-gated (Manage Messages) at click-time — not just at the slash-command level
+- ⚠️ Auto-ending on a timer isn't wired into the scheduler yet — polls with a duration set currently need `/poll end` to close (the scheduler hook for this is ready to go, just needs `utils/scheduler.js` updated)
+
+### 🛡️ Moderation
+- `/ban`, `/kick`, `/timeout`, `/untimeout`, `/warn`, `/warnings` (list/view/clear), `/purge`
+- Action confirmations use the compact **Components V2 "toast" style** (`✅ user was banned.` + dimmed reason/moderator subtext) instead of full embeds
+- Full detail still logged to your configured mod-log channel as a classic embed
+- `/warnings list` includes a live Refresh button
+
+### 🔁 Auto-React
+- `/autoreact`, `/react`, and a **React to Message** right-click context menu command
+- Rule-based automatic reactions on matching messages, managed per-guild
+
+### 🎙️ Temp Voice Channels
+- Join-to-create voice channel support with auto-role and live member-count channel status, configurable via `/panel`
+
+### 🎟️ Tickets, Role Requests, Events & Scheduling
+- `/ticket` — ticket system
+- `/rolerequest` — member role request flow with approval
+- `/event`, `/schedule`, `/roster-lock-time` — event/roster panels with scheduled posting and lock times
+- `/stats` — attendance/activity stats
+
+### 🖼️ Embed Builder & Bot Config
+- `/embed` — custom embed builder
+- `/bot-config` — misc bot-level configuration
+- `/welcome` — welcome message setup
+
+### 🎨 Premium Visual Theme
+- Shared color palette (`utils/theme.js`) — champagne gold accent, deep jewel-tone status colors (crimson/plum/amber/sea-green) — applied consistently across the panel, giveaways, polls, and every moderation embed
+- Small-caps styling on major dashboard headers
+- Dot-matrix ASCII banner on bot startup
+
+---
+
+## 🚀 Setup
 
 ```bash
 npm install
-cp .env.example .env
 ```
 
-Fill in `.env`:
+Create a `.env` file in the project root:
+
 ```
-DISCORD_TOKEN=your-bot-token
-CLIENT_ID=your-application-id
-GUILD_ID=your-test-server-id   # optional but recommended while testing — instant command updates
+DISCORD_TOKEN=your-bot-token-here
 ```
 
-## 3. Deploy slash commands & start the bot
+Deploy slash commands (required after adding/renaming/removing any command):
 
 ```bash
-npm run deploy   # registers all slash commands
-npm start        # starts the bot
+npm run deploy
 ```
 
-Leave `GUILD_ID` blank once you're ready to deploy globally (takes up to ~1 hour to show everywhere).
+Start the bot:
 
-## Commands
+```bash
+npm start
+```
 
-**Moderation** (needs the matching Discord permission)
-- `/ban user reason delete_days`
-- `/kick user reason`
-- `/timeout user duration unit reason`
-- `/untimeout user`
-- `/warn user reason`
-- `/warnings list|clear user`
-- `/purge amount [user]`
+---
 
-**Welcomer** (needs Manage Server)
-- `/welcome setup channel message image` — `message` supports `{user}`, `{server}`, `{memberCount}`.
-- `/welcome test` — preview it on yourself.
-- `/welcome disable`
+## 📁 Project Structure
 
-**Event Roster Panels** (needs Manage Events)
-- `/event create [channel] [thumbnail]` — opens a form: title, description, category, main slots, sub slots. Posts a live panel with ✅ Join / ❌ Leave / 🔒 Lock buttons — exactly like your screenshot, and you can create as many separate panels as you like. The `thumbnail` image URL is optional and set via the command itself, not the form.
-- `/event list` — shows every active panel and its fill count.
-- `/event close message_id` — locks a panel.
-- `/event delete message_id` — deletes a panel and its data.
+```
+commands/
+  Auro_React/       autoreact, react, React to Message (context menu)
+  Bot_Config/        bot-config
+  EmbedBuilder/      embed
+  Events/            event
+  Giveaway/          giveaway
+  Moderation/        ban, kick, timeout, untimeout, warn, warnings, purge
+  Panel/             panel
+  Poll/              poll
+  Role_Request/       rolerequest
+  Schedule/          schedule, rosterLockTime
+  Stats/             stats
+  Ticket/            ticket
+  Welcome/           welcome
 
-Roster behavior:
-- Clicking **Join** fills the next open main slot, then overflows to subs once main is full.
-- Clicking **Leave** removes you and auto-promotes the next waiting sub into the open main slot.
-- **Lock/Unlock** can only be used by the event host or someone with Manage Events, and instantly greys out Join while locked.
-- **Attendance tracking:** the first time someone lands a **main** roster slot on a panel (either by joining directly or being promoted from subs), it's permanently credited to their stats under that panel's **category** — leaving afterward does not remove the credit, and rejoining the same panel won't double-count it.
+events/
+  interactionCreate.js   handles every button/select-menu/modal interaction
 
-**Stats**
-- `/stats [user]` — shows an attendance card (total events attended, last attendance, and a per-category breakdown like "Informal: 36, Bizwar: 8...") for yourself or someone else, styled after the reference screenshot you shared.
+utils/
+  db.js                 core JSON data store + full-reset logic
+  panelBuilder.js        /panel dashboard + all sub-panel screens
+  giveawayBuilder.js      posted giveaway embed/button
+  giveawayManager.js      giveaway create/end/reroll/sync logic
+  giveawayWizardStore.js  in-memory /panel creation wizard sessions
+  pollBuilder.js          posted poll embed/vote menu
+  pollManager.js          poll create/vote/end/sync logic
+  moderationBuilder.js    Components V2 mod-action confirmations
+  placeholders.js         %placeholder% resolver for giveaway templates
+  theme.js               shared premium color palette + small-caps helper
+  duration.js             duration string parsing/formatting
+  autoReactStore.js       auto-react rule storage
+  tempVcStore.js          temp voice channel config storage
+  scheduler.js            background sweep — auto-ends giveaways on schedule
 
-**Dashboard**
-- `/panel` (needs Manage Server) — select your welcome channel, log channel, and mod roles from dropdowns, and edit the welcome message, all without commands or code.
+data/
+  *.json                  all persisted bot data (gitignored — see below)
+```
 
-## Data storage
+---
 
-Everything (guild settings, warnings, and every event panel) is stored as plain JSON in `/data`. No external database required. Back up that folder if you want to preserve state across migrations.
+## 💾 Data & Persistence
 
-## Notes / things you may want to customize
+All bot data lives in flat JSON files under `data/` (guild settings, events, scheduled posts, autopost rosters, warnings, stats, reaction approvals, giveaways, polls). Auto-React rules and Temp VC settings keep their own separate files (`autoReactRules.json`, `tempVcSettings.json`).
 
-- Welcome messages currently use a Discord embed with a thumbnail/image URL, not a generated image "card" — if you want a Photoshop-style banner with the user's avatar composited onto a background, that needs `canvas` or a hosted image-generation step; ask and it can be added.
-- The roster panel shows the host with a 🏆 crown if they join their own roster, matching your screenshot's example.
-- All moderation actions are logged to the channel you set via `/panel` or `/welcome`-style setup if `logChannelId` is configured.
+**If you're hosting on a platform with an ephemeral filesystem (e.g. Railway without a Volume attached), this data will be wiped on every redeploy.** Attach a persistent volume mounted at your `data/` directory if you need settings/giveaways/polls/etc. to survive restarts.
+
+---
+
+## ⚠️ Deployment Notes
+
+- Requires **discord.js v14.17+** (Components V2 support)
+- **Case-sensitive filesystems**: this project was originally developed on Windows, where folder names like `Moderation` vs `moderation` resolve the same. Linux hosts (Railway, most VPS/containers) are case-sensitive — double-check any `require()` paths match your actual folder casing exactly before deploying, or you'll get `MODULE_NOT_FOUND` errors that don't reproduce locally.
+- Re-run `npm run deploy` any time slash commands are added, renamed, or removed — Discord won't pick up command changes otherwise, and can take up to an hour to propagate globally.
+- Set `DISCORD_TOKEN` (and any other `.env` values) in your host's environment variables — hosting platforms don't read your local `.env` file.
+
+---
+
+*Made by Dante*
