@@ -1,0 +1,34 @@
+{
+  "poll-1785912709572-956": {
+    "guildId": "1530171194052186112",
+    "channelId": "1530171195310342216",
+    "messageId": "1534453863233359973",
+    "token": "poll-1785912709572-956",
+    "question": "hello",
+    "options": [
+      {
+        "id": "opt-0",
+        "text": "hello",
+        "votes": [
+          "1476911089265672202"
+        ]
+      },
+      {
+        "id": "opt-1",
+        "text": "hello 1",
+        "votes": []
+      },
+      {
+        "id": "opt-2",
+        "text": "hello 2",
+        "votes": []
+      }
+    ],
+    "multiple": false,
+    "endAt": 1785912769572,
+    "organiserId": "1476911089265672202",
+    "status": "ended",
+    "createdAt": 1785912709572,
+    "endedAt": 1785912729801
+  }
+}
