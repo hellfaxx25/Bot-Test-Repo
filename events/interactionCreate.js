@@ -170,7 +170,7 @@ function buildAutopostWizardModal(session) {
   return modal;
 }
 const { refreshUpcomingBoard } = require('../utils/upcomingBoard');
-const { buildWarningsListEmbed, buildRefreshRow } = require('../commands/moderation/warnings');
+const { buildWarningsListEmbed, buildRefreshRow } = require('../commands/Moderation/warnings');
 const { handleEmbedInteraction } = require('../utils/embedInteractionHandler');
 const embedSessionStore = require('../utils/embedSessionStore');
 const { buildEmbedFromDraft: buildEmbedPreview, buildPanelComponents: buildEmbedPanelComponents } = require('../utils/embedBuilder');
